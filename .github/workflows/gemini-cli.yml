@@ -1,0 +1,31 @@
+name: Gemini CLI Assistant
+
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  gemini-assistant:
+    if: |
+      github.event_name == 'issues' ||
+      contains(github.event.comment.body, '@gemini-cli')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Gemini CLI
+        uses: google-github-actions/run-gemini-cli@v1
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          prompt: |
+            ${{ github.event_name == 'issues' && '이 이슈를 분석하고 적절한 라벨과 해결 방향을 한국어로 코멘트해 주세요.' || github.event.comment.body }}
